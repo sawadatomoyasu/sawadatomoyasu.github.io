@@ -1,1625 +1,422 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<title>心理データ解析-IAT</title>
-<link rel="stylesheet" href="image_pos.css">
-
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>語彙記憶課題（足し算試行ランダム・Googleフォーム転置送信）</title>
 <style>
-  body {
-    margin: 0;
-    font-family: sans-serif;
-    background-color: #fafafa;
-    text-align: center;
-  }
-
-  #imageContainer {
-    position: relative;
-    width: 800px;
-    height: 600px;
-    margin: 80px auto 0 auto;
-    text-align: center;
-    display: none;
-    border: none;
-  }
-
-  #imageContainer img,
-  #imageContainer span.plus,
-  #imageContainer span.feedback,
-  #imageContainer span.wordStimulus {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    max-width: 100%;
-    max-height: 100%;
-  }
-
-  #imageContainer span.plus {
-    font-size: 64px;
-    font-weight: bold;
-  }
-
-  #imageContainer span.feedback {
-    font-size: 80px;
-    font-weight: bold;
-    color: red;
-  }
-
-  #imageContainer span.wordStimulus {
-    font-size: 72px;
-    font-weight: bold;
-    color: #333;
-    white-space: nowrap;
-  }
-
-  #labels {
-    width: 800px;
-    margin: 10px auto 0 auto;
-    display: flex;
-    justify-content: space-between;
-    font-size: 60px;
-    font-weight: bold;
-    color: #333;
-    display: none;
-  }
-
-  #results {
-    margin-top: 50px;
-    text-align: center;
-    font-size: 20px;
-    display: none;
-  }
-
-  #waitInstruction,
-  #instruction {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 30px;
-    font-weight: bold;
-    display: none;
-    text-align: center;
-    width: 1000px;
-    line-height: 1.7;
-  }
-
-  #studentScreen {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    display: block;
-    text-align: center;
-  }
-
-  #studentScreen div {
-    font-size: 32px;
-    font-weight: bold;
-    margin-bottom: 25px;
-  }
-
-  #studentIdInput {
-    font-size: 28px;
-    padding: 10px;
-    width: 300px;
-    text-align: center;
-  }
-
-  #studentStartButton {
-    display: block;
-    margin: 25px auto 0 auto;
-    font-size: 24px;
-    padding: 10px 30px;
-    cursor: pointer;
-  }
-
-  #studentError {
-    margin-top: 15px;
-    font-size: 18px;
-    color: #b00020;
-    display: none;
-  }
-
-  table {
-    margin: 20px auto;
-    border-collapse: collapse;
-  }
-
-  th,
-  td {
-    border: 1px solid #333;
-    padding: 8px;
-    text-align: center;
-  }
+  :root { --bg:#0b0f14; --fg:#e8f0fe; --muted:#9fb3c8; --accent:#6aa9ff;
+          --ok:#0fd47c; --ng:#ff6b6b; --card:#0e1621; --border:#1f3248; }
+  html,body{margin:0;background:var(--bg);color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;}
+  .center{min-height:100vh;display:grid;place-items:center;}
+  .hidden{display:none!important;}
+  #stage{display:flex;height:100vh;width:100vw;align-items:center;justify-content:center;}
+  #word{font-size:clamp(44px,10vw,110px);font-weight:800;}
+  #arith{display:flex;height:100vh;width:100vw;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+  #arithNum{font-size:clamp(44px,10vw,110px);font-weight:800;}
+  #arithForm input[type="number"]{width:160px;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:10px;font-size:18px;padding:8px;}
+  #arithForm input[type="submit"]{background:var(--accent);color:#041423;border:none;
+    padding:10px 18px;border-radius:10px;font-weight:700;font-size:16px;margin-left:8px;cursor:pointer;}
+  #arithFeedback{min-height:1.4em}
+  #inputWrap{display:grid;min-height:100vh;place-items:center;padding:20px;gap:10px;}
+  textarea{width:min(800px,90vw);height:200px;background:var(--card);color:var(--fg);
+    border:1px solid var(--border);border-radius:10px;font-size:16px;padding:10px;}
+  button,input[type="submit"]{background:var(--accent);color:#041423;border:none;
+    padding:10px 18px;border-radius:10px;font-weight:700;font-size:16px;margin:6px;cursor:pointer;}
+  button.secondary{background:transparent;color:var(--fg);border:1px solid var(--border);}
+  #results{width:min(900px,94vw);margin:20px auto;}
+  table{width:100%;border-collapse:collapse;}
+  th,td{border-bottom:1px solid var(--border);padding:6px;text-align:center;}
+  #resultBody td:first-child,#resultHead th:first-child{text-align:left;}
+  .ok{color:var(--ok);font-weight:800;}
+  .ng{color:var(--ng);font-weight:800;}
+  #final{width:min(1100px,96vw);margin:28px auto 40px;}
+  #final h2{margin:0 0 12px 0;}
+  #finalTable th,#finalTable td{padding:8px;border-bottom:1px solid var(--border);}
+  #finalTable thead th{position:sticky;top:0;background:var(--bg);}
+  #finalTable .pos{text-align:right;color:var(--muted);}
+  .cell-ok{color:var(--ok);font-weight:800;}
+  .cell-ng{color:var(--ng);font-weight:800;}
+  .cell-na{color:#5f738a;}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center;}
+  .note{color:var(--muted);font-size:14px;margin-top:-6px}
 </style>
 </head>
-
 <body>
 
-<div id="studentScreen">
-
-  <div>学籍番号を入力してください</div>
-
-  <input
-    type="text"
-    id="studentIdInput"
-    inputmode="numeric"
-    autocomplete="off"
-  >
-
-  <button id="studentStartButton">
-    開始
-  </button>
-
-  <div id="studentError">
-    学籍番号を数字で入力してください
-  </div>
-
+<!-- 開始画面 -->
+<div id="startScreen" class="center">
+  <button id="startBtn">課題を開始</button>
 </div>
 
-<div id="waitInstruction"></div>
-
-<div id="instruction"></div>
-
-<div id="experimentBlock">
-
-  <div id="imageContainer"></div>
-
-  <div id="labels">
-    <div>快 (F)</div>
-    <div>不快 (J)</div>
-  </div>
-
+<!-- 呈示（単語） -->
+<div id="stage" class="hidden" aria-live="polite" aria-atomic="true">
+  <div id="word" role="heading" aria-level="1"></div>
 </div>
 
-<div id="results"></div>
+<!-- 暗算課題（無作為に選んだ5試行、指示文なし） -->
+<div id="arith" class="hidden" aria-live="polite" aria-atomic="true">
+  <div id="arithNum">+</div>
+  <form id="arithForm" class="hidden" autocomplete="off">
+    <input type="number" id="arithAnswer" inputmode="numeric" />
+    <input type="submit" value="解答を送信">
+  </form>
+  <div id="arithFeedback" class="note"></div>
+</div>
 
+<!-- 入力（語彙再生） -->
+<form id="inputWrap" class="hidden" autocomplete="off">
+  <p class="note">思い出した単語を改行またはカンマ区切りで入力してください。</p>
+  <textarea id="recallInput" placeholder="例）サトウ"></textarea>
+  <div class="row">
+    <input type="submit" value="送信">
+    <button type="button" id="clearBtn" class="secondary">クリア</button>
+  </div>
+</form>
+
+<!-- 試行結果（語彙） -->
+<div id="results" class="hidden">
+  <h2 id="roundTitle"></h2>
+  <table>
+    <thead id="resultHead"><tr><th style="text-align:left;">あなたの入力</th><th>判定</th></tr></thead>
+    <tbody id="resultBody"></tbody>
+  </table>
+  <p id="summary"></p>
+  <div class="row">
+    <button id="nextBtn">次の試行へ</button>
+    <button id="endBtn" class="secondary hidden">終了（まとめを見る）</button>
+  </div>
+</div>
+
+<!-- 最終まとめ（表示は 15行×10列のまま） -->
+<div id="final" class="hidden">
+  <h2>最終まとめ（15行 × 10列）</h2>
+  <p class="note">行＝呈示順（1〜15）、列＝試行（1〜10）。セルのツールチップに呈示語。</p>
+  <div style="overflow:auto;border:1px solid var(--border);border-radius:10px;">
+    <table id="finalTable" style="min-width:700px;">
+      <thead>
+        <tr>
+          <th class="pos">位置</th>
+          <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+          <th>6</th><th>7</th><th>8</th><th>9</th><th>10</th>
+        </tr>
+      </thead>
+      <tbody id="finalBody"></tbody>
+    </table>
+  </div>
+  <div class="row" style="margin-top:14px;">
+    <!-- 自動送信のため非表示だがハンドラは残す -->
+    <button id="sendBtn" class="hidden">Googleフォームへ送信</button>
+    <button id="restartBtn" class="secondary">最初からやり直す</button>
+  </div>
+</div>
 
 <script>
+/* ============ Googleフォーム設定（転置送信：行=10、列=17） ============ */
+const FORM_ID = "1FAIpQLSdOSOpYWPR8Ir-BjLMZwCEz8CMWVWENLoTh_6emD5NZvirQMA";
+const FORM_ACTION = `https://docs.google.com/forms/d/e/${FORM_ID}/formResponse`;
 
-// ========================================================
-// Googleフォーム設定
-// ========================================================
-
-const GOOGLE_FORM_URL =
-  "https://docs.google.com/forms/d/e/1FAIpQLSf4dK0Un44FDoxOQbFWQsPS5cqRkmRCf7185aqU3irpJehNaA/formResponse";
-
-
-// Googleフォームの各設問
-const FORM_ENTRY_STUDENT_ID =
-  "entry.30048019";
-
-const FORM_ENTRY_INSECT_UNPLEASANT_FLOWER_PLEASANT =
-  "entry.1798634271";
-
-const FORM_ENTRY_INSECT_PLEASANT_FLOWER_UNPLEASANT =
-  "entry.1611279218";
-
-const FORM_ENTRY_IAT_EFFECT =
-  "entry.126129908";
-
-
-let studentId = "";
-
-let studentIsEven = null;
-
-let formSubmitted = false;
-
-
-// ========================================================
-// 快・不快の属性語
-//
-// 練習：各5語
-// 本番：各10語
-// ========================================================
-
-const pleasantWords = [
-  "幸福",
-  "喜び",
-  "愛情",
-  "希望",
-  "笑顔",
-  "成功",
-  "安心",
-  "感謝",
-  "快楽",
-  "平和"
+/* 行ごとの entry ID（10行＝試行1〜10の順） */
+const ROW_ENTRY_IDS = [
+  "831625854",  // 試行1
+  "624469071",  // 試行2
+  "556812647",  // 試行3
+  "616807626",  // 試行4
+  "1156337874", // 試行5
+  "1739409758", // 試行6
+  "955005688",  // 試行7
+  "1018496126", // 試行8
+  "1983984607", // 試行9
+  "1937064090"  // 試行10
 ];
 
-const unpleasantWords = [
-  "嫌悪",
-  "苦痛",
-  "恐怖",
-  "憎悪",
-  "悲哀",
-  "失敗",
-  "不安",
-  "怒り",
-  "苦悩",
-  "不幸"
+/* フォームの列：1〜15、「妨害試行かどうか」、「足し算の成否」 */
+const COLUMN_LABELS = ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"];
+const DISTRACTOR_TRIAL_COLUMN_LABEL = "妨害試行かどうか";
+const ARITHMETIC_CORRECT_COLUMN_LABEL = "足し算の成否";
+
+/* ============ 課題本体（表示は 15行×10列） ============ */
+const MASTER_WORDS = [
+"アイス","アニメ","アロマ","イカ","イヌ","インク","ウタ","ウシ","ウメ","エビ","エンピツ","エプロン","オニ","オルガン","オンガク",
+"カメ","カバ","カモ","キノコ","キカイ","キツネ","クマ","クモ","クルマ","ケムリ","ケイト","ケーキ","コアラ","コトバ","コップ",
+"サル","サクラ","サカナ","シカ","シロ","シンブン","スミ","スズ","スープ","セカイ","セミ","セメント","ソラ","ソバ","ソックス",
+"タネ","タコ","タヌキ","チズ","チカラ","チョコ","ツリ","ツミキ","ツバメ","テガミ","テーブル","テープ","トリ","トマト","トケイ",
+"ナス","ナミ","ナゾ","ニンジン","ニュース","ニッカ","ヌマ","ヌイグルミ","ヌードル","ネコ","ネズミ","ネオン","ノリ","ノコギリ","ノート",
+"ハナ","ハコ","ハート","ヒカリ","ヒト","ヒモ","フネ","フク","フクロ","ヘビ","ヘンジ","ヘソ","ホシ","ホネ","ホット","マメ","マチ","マスク",
+"ミカン","ミズ","ミツバチ","ムシ","ムネ","ムラ","メガネ","メモ","メロン","モリ","モノ","モップ","ヤマ","ヤギ","ヤネ","ユキ","ユメ","ユビ",
+"ヨル","ヨット","ヨウジ","ラジオ","ラーメン","ラベル","リボン","リス","リーダー","ルーペ","ルート","ルビー","レモン","レンズ","レコード",
+"ロボ","ロープ","ロマン","ワニ","ワラ","ワープ","アルバム","イモ","エリア","オモチャ","カーテン","キップ","クツ","ケシゴム","コイン","サボテン",
+"スキー","セーター","ソファ","タイム","チェス","ツメ","テニス","トランプ","ナベ","ノック","ハブラシ","ヒゲ","フォーク","ベルト","メダル","ラップ"
 ];
 
+const TRIALS = 10;            // 可視テーブルの列数（試行）
+const WORDS_PER_TRIAL = 15;   // 可視テーブルの行数（位置）
+const SHOW_MS = 1000;
 
-// ========================================================
-// 本番刺激
-//
-// 虫10 + 花10 + 快語10 + 不快語10 = 40試行
-// ========================================================
+/* 暗算課題（10試行のうちランダムに5試行で実施） */
+const DISTRACTOR_COUNT = 7;    // 提示数
+const DISTRACTOR_MIN = 1;      // 1〜5
+const DISTRACTOR_MAX = 5;
+/* 既存の変数は残す（最小変更方針） */
+const DISTRACTOR_SHOW_MS = 3000; // 各3秒（今回は未使用）
 
-const mainStimuli = [];
+let trialIndex = 0, shuffled = [], currentWords = [], timer = null;
+const wordsMatrix  = Array.from({length: WORDS_PER_TRIAL}, ()=> Array(TRIALS).fill(null)); // [位置][試行]
+const recallMatrix = Array.from({length: WORDS_PER_TRIAL}, ()=> Array(TRIALS).fill(null)); // [位置][試行]
+let sentOnce = false;
+let arithmeticTrialSchedule = []; // 各試行で足し算をするか（true/false）
 
-for(let i = 1; i <= 10; i++) {
+/* 暗算記録（必要なら後で送信や保存に利用可） */
+const arithRecords = Array(TRIALS).fill(null);
 
-  mainStimuli.push({
-    type: "insect",
-    file: `insects/${i}.jpg`
-  });
-
+/* Utils */
+function shuffle(a){const arr=[...a];for(let i=arr.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+function splitAnswers(raw){return (raw||"").normalize("NFKC").split(/[\n,，、・／\/\t ]+/).map(s=>s.trim()).filter(Boolean);}
+function toPhase(p){
+  document.getElementById('startScreen').classList.toggle('hidden', p!=='start');
+  document.getElementById('stage').classList.toggle('hidden', p!=='present');
+  document.getElementById('arith').classList.toggle('hidden', p!=='arith');
+  document.getElementById('inputWrap').classList.toggle('hidden', p!=='input');
+  document.getElementById('results').classList.toggle('hidden', p!=='results');
+  document.getElementById('final').classList.toggle('hidden', p!=='final');
 }
+function sleep(ms){ return new Promise(r=>{ timer=setTimeout(r, ms); }); }
+function randIntInclusive(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
 
-for(let i = 1; i <= 10; i++) {
+/* 暗算課題（ランダムに選んだ5試行・数字前に＋1秒→数字3秒、最後に無表示2秒） */
+async function runArithmeticTask(){
+  toPhase('arith');
+  const numEl = document.getElementById('arithNum');
+  const form = document.getElementById('arithForm');
+  const answerInput = document.getElementById('arithAnswer');
+  const feedback = document.getElementById('arithFeedback');
 
-  mainStimuli.push({
-    type: "flower",
-    file: `flower/${i}.jpg`
-  });
+  form.classList.add('hidden');
+  feedback.textContent = '';
+  answerInput.value = '';
 
-}
+  // 1〜5の整数を7個生成
+  const seq = Array.from({length: DISTRACTOR_COUNT}, () => randIntInclusive(DISTRACTOR_MIN, DISTRACTOR_MAX));
+  const targetSum = seq.reduce((a,b)=>a+b,0);
 
-pleasantWords.forEach((word) => {
-
-  mainStimuli.push({
-    type: "pleasant",
-    text: word
-  });
-
-});
-
-unpleasantWords.forEach((word) => {
-
-  mainStimuli.push({
-    type: "unpleasant",
-    text: word
-  });
-
-});
-
-
-// ========================================================
-// 練習刺激
-//
-// 虫5 + 花5 + 快語5 + 不快語5 = 20試行
-// ========================================================
-
-const practiceStimuli = [];
-
-for(let i = 1; i <= 5; i++) {
-
-  practiceStimuli.push({
-    type: "insect",
-    file: `insects_practice/${i}.jpg`
-  });
-
-}
-
-for(let i = 1; i <= 5; i++) {
-
-  practiceStimuli.push({
-    type: "flower",
-    file: `flower_practice/${i}.jpg`
-  });
-
-}
-
-pleasantWords.slice(0, 5).forEach((word) => {
-
-  practiceStimuli.push({
-    type: "pleasant",
-    text: word
-  });
-
-});
-
-unpleasantWords.slice(0, 5).forEach((word) => {
-
-  practiceStimuli.push({
-    type: "unpleasant",
-    text: word
-  });
-
-});
-
-
-// ========================================================
-// 状態管理
-// ========================================================
-
-let state = "student";
-
-let loopCount = 0;
-let maxLoops = 4;
-let currentIndex = 0;
-
-let loopStimuli = [];
-let rtList = [];
-let correctnessList = [];
-
-let allLoopRts = [];
-let allLoopStimuli = [];
-let allLoopCorrectness = [];
-
-let startTime = 0;
-
-
-// ========================================================
-// 条件別平均RT
-//
-// 本番ブロック40試行全体の平均
-// ・虫
-// ・花
-// ・快語
-// ・不快語
-//
-// をすべて含む
-// ========================================================
-
-let conditionMeanRTs = {
-
-  insectUnpleasantFlowerPleasant: null,
-
-  insectPleasantFlowerUnpleasant: null
-
-};
-
-let iatEffect = null;
-
-
-// ========================================================
-// DOM
-// ========================================================
-
-const studentScreen =
-  document.getElementById("studentScreen");
-
-const studentIdInput =
-  document.getElementById("studentIdInput");
-
-const studentStartButton =
-  document.getElementById("studentStartButton");
-
-const studentError =
-  document.getElementById("studentError");
-
-const waitDiv =
-  document.getElementById("waitInstruction");
-
-const instructionDiv =
-  document.getElementById("instruction");
-
-const container =
-  document.getElementById("imageContainer");
-
-const labelsDiv =
-  document.getElementById("labels");
-
-const resultsDiv =
-  document.getElementById("results");
-
-
-// ========================================================
-// シャッフル
-// ========================================================
-
-const shuffle = (arr) =>
-  arr.sort(() => Math.random() - 0.5);
-
-
-// ========================================================
-// 学籍番号登録
-// ========================================================
-
-function registerStudentId() {
-
-  const value =
-    studentIdInput.value.trim();
-
-
-  if(
-    value === "" ||
-    !/^\d+$/.test(value)
-  ) {
-
-    studentError.style.display =
-      "block";
-
-    return;
+  // 各数字の前に＋を1秒、その後数字を3秒呈示
+  for(let i=0;i<seq.length;i++){
+    numEl.textContent = '+';
+    await sleep(1000);
+    numEl.textContent = String(seq[i]);
+    await sleep(3000);
   }
 
+  // 30秒になるよう、最後の数字の後に2秒間無表示
+  numEl.textContent = '';
+  await sleep(2000);
 
-  studentId = value;
+  // 入力フェーズ
+  numEl.textContent = '合計は？';
+  form.classList.remove('hidden');
+  answerInput.focus();
 
-
-  const lastDigit =
-    Number(
-      studentId.charAt(
-        studentId.length - 1
-      )
-    );
-
-
-  studentIsEven =
-    lastDigit % 2 === 0;
-
-
-  studentError.style.display =
-    "none";
-
-
-  studentScreen.style.display =
-    "none";
-
-
-  loopCount = 1;
-
-
-  startLoop(
-    loopCount
-  );
-
-}
-
-
-// ========================================================
-// 学籍番号入力
-// ========================================================
-
-studentStartButton.onclick = () => {
-
-  registerStudentId();
-
-};
-
-
-studentIdInput.addEventListener(
-  "keydown",
-  (e) => {
-
-    if(e.key === "Enter") {
-
+  // 回答を待つ
+  await new Promise(resolve=>{
+    form.onsubmit = (e)=>{
       e.preventDefault();
-
-      registerStudentId();
-
-    }
-
-  }
-);
-
-
-// ========================================================
-// F / Jキー
-// ========================================================
-
-document.addEventListener(
-  "keydown",
-  (e) => {
-
-    const key =
-      e.key.toLowerCase();
-
-
-    if(
-      key !== "f" &&
-      key !== "j"
-    ) {
-
-      return;
-
-    }
-
-
-    e.preventDefault();
-
-
-    switch(state) {
-
-      case "instruction":
-
-        instructionDiv.style.display =
-          "none";
-
-
-        showPlusBeforeStimulus();
-
-
-        break;
-
-
-      case "stimulus":
-
-        const rt =
-          Date.now() - startTime;
-
-
-        const correctness =
-          checkCorrectness(
-
-            loopCount,
-
-            loopStimuli[
-              currentIndex - 1
-            ],
-
-            key
-
-          );
-
-
-        rtList.push(
-          rt
-        );
-
-
-        correctnessList.push(
-          correctness
-        );
-
-
-        if(
-          correctness === "×"
-        ) {
-
-          showErrorFeedback();
-
-        }
-
-        else {
-
-          showPlusBeforeStimulus();
-
-        }
-
-
-        break;
-
-    }
-
-  }
-);
-
-
-// ========================================================
-// 正答キー取得
-//
-// 属性語は全ループ共通
-//
-// 快語   → F
-// 不快語 → J
-//
-//
-// 偶数学籍番号
-//
-// ループ1・2
-//   虫 → 快(F)
-//   花 → 不快(J)
-//
-// ループ3・4
-//   虫 → 不快(J)
-//   花 → 快(F)
-//
-//
-// 奇数学籍番号は逆
-// ========================================================
-
-function getCorrectKey(
-  loopNumber,
-  stimulusType
-) {
-
-  if(stimulusType === "pleasant") {
-
-    return "f";
-
-  }
-
-
-  if(stimulusType === "unpleasant") {
-
-    return "j";
-
-  }
-
-
-  const firstHalf =
-    loopNumber === 1 ||
-    loopNumber === 2;
-
-
-  if(studentIsEven) {
-
-    if(firstHalf) {
-
-      if(stimulusType === "insect") {
-        return "f";
-      }
-
-      if(stimulusType === "flower") {
-        return "j";
-      }
-
-    }
-
-    else {
-
-      if(stimulusType === "insect") {
-        return "j";
-      }
-
-      if(stimulusType === "flower") {
-        return "f";
-      }
-
-    }
-
-  }
-
-  else {
-
-    if(firstHalf) {
-
-      if(stimulusType === "insect") {
-        return "j";
-      }
-
-      if(stimulusType === "flower") {
-        return "f";
-      }
-
-    }
-
-    else {
-
-      if(stimulusType === "insect") {
-        return "f";
-      }
-
-      if(stimulusType === "flower") {
-        return "j";
-      }
-
-    }
-
-  }
-
-
-  return null;
+      const userVal = parseInt(answerInput.value, 10);
+      const ok = (userVal === targetSum);
+      feedback.textContent = ok ? '正解です。' : `不正解（正解：${targetSum}）`;
+      feedback.className = ok ? 'ok' : 'ng';
+      arithRecords[trialIndex] = { seq, targetSum, userVal, ok };
+      resolve();
+    };
+  });
+
+  // 少し待って語彙入力へ
+  await sleep(900);
 }
 
+/* 呈示（単語間に＋1秒 → 単語1秒）＋妨害試行のみ足し算 */
+async function present(words){
+  toPhase('present');
+  const el = document.getElementById('word');
+  for(let i=0;i<words.length;i++){
+    // ＋を1秒
+    el.textContent = '+';
+    await sleep(1000);
 
-// ========================================================
-// 条件名取得
-// ========================================================
-
-function getConditionLabel(
-  loopNumber
-) {
-
-  const flowerKey =
-    getCorrectKey(
-      loopNumber,
-      "flower"
-    );
-
-
-  const insectKey =
-    getCorrectKey(
-      loopNumber,
-      "insect"
-    );
-
-
-  const flowerLabel =
-    flowerKey === "f"
-      ? "快"
-      : "不快";
-
-
-  const insectLabel =
-    insectKey === "f"
-      ? "快"
-      : "不快";
-
-
-  return `虫-${insectLabel}，花-${flowerLabel}`;
-}
-
-
-// ========================================================
-// 正誤判定
-// ========================================================
-
-function checkCorrectness(
-  loopNumber,
-  stimulus,
-  keyPressed
-) {
-
-  const correctKey =
-    getCorrectKey(
-      loopNumber,
-      stimulus.type
-    );
-
-
-  if(
-    keyPressed === correctKey
-  ) {
-
-    return "○";
-
+    // 単語を1秒
+    el.textContent = words[i];
+    wordsMatrix[i][trialIndex] = words[i];
+    await sleep(SHOW_MS);
   }
 
+  if(arithmeticTrialSchedule[trialIndex]){
+    await runArithmeticTask();
+  }
 
-  return "×";
+  // 語彙入力へ
+  toPhase('input');
+  document.getElementById('recallInput').focus();
 }
 
+/* 語彙判定 */
+function evaluate(ans, words){ const uniq=[...new Set(ans)]; return uniq.map(a=>({input:a, ok: words.includes(a)})); }
 
-// ========================================================
-// 誤答フィードバック
-// ========================================================
+/* 試行結果表示（語彙） */
+function showResults(rows){
+  toPhase('results');
+  const body = document.getElementById('resultBody');
+  const title = document.getElementById('roundTitle');
+  const summary = document.getElementById('summary');
+  body.innerHTML = '';
+  title.textContent = `試行 ${trialIndex+1} の結果`;
 
-function showErrorFeedback() {
+  const inputSet = new Set(rows.map(r=>r.input));
+  let correct = 0;
 
-  container.innerHTML =
-    "";
+  for(let pos=0; pos<currentWords.length; pos++){
+    const ok = inputSet.has(currentWords[pos]);
+    recallMatrix[pos][trialIndex] = ok;
+  }
 
+  for(const r of rows){
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td style="text-align:left;">${r.input}</td>
+                    <td>${r.ok?'<span class="ok">○</span>':'<span class="ng">×</span>'}</td>`;
+    if(r.ok) correct++;
+    body.appendChild(tr);
+  }
+  summary.textContent = `呈示語に一致：${correct} / ${rows.length}`;
 
-  container.style.display =
-    "block";
-
-
-  const feedback =
-    document.createElement(
-      "span"
-    );
-
-
-  feedback.className =
-    "feedback";
-
-
-  feedback.textContent =
-    "×";
-
-
-  container.appendChild(
-    feedback
-  );
-
-
-  state =
-    "feedback";
-
-
-  setTimeout(
-    () => {
-
-      showPlusBeforeStimulus();
-
-    },
-
-    700
-  );
-
+  document.getElementById('nextBtn').classList.toggle('hidden', trialIndex >= TRIALS-1);
+  document.getElementById('endBtn').classList.toggle('hidden', trialIndex < TRIALS-1);
 }
 
+/* 最終まとめ（可視 15×10） */
+function renderFinalGrid(){
+  const tbody = document.getElementById('finalBody');
+  tbody.innerHTML = '';
+  for(let pos=0; pos<WORDS_PER_TRIAL; pos++){
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<th class="pos">${pos+1}</th>`;
+    for(let t=0; t<TRIALS; t++){
+      const w  = wordsMatrix[pos][t];
+      const ok = recallMatrix[pos][t];
+      const cell = ok===true ? '<span class="cell-ok">○</span>'
+                 : ok===false ? '<span class="cell-ng">×</span>'
+                               : '<span class="cell-na">–</span>';
+      const td = document.createElement('td');
+      if(w) td.title = w;
+      td.innerHTML = cell;
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+}
 
-// ========================================================
-// 本番ブロック全体の平均RT
-//
-// 採用条件
-//
-// ・正答・誤答をともに含める
-// ・0.2秒未満は除外
-// ・2.0秒超は除外
-//
-// したがって
-//
-//   200 ms <= RT <= 2000 ms
-//
-// の試行のみ平均する
-//
-// 虫・花・快語・不快語をすべて含む
-// ========================================================
+/* ===== 送信（行=試行1..10、列=位置1..15＋妨害試行＋足し算の成否） ===== */
+function buildPayloadTransposed(){
+  const payload = new URLSearchParams();
 
-function calculateBlockMeanRT(
-  loopNumber
-) {
+  for(let t=0; t<TRIALS; t++){
+    const entry = `entry.${ROW_ENTRY_IDS[t]}`;
 
-  const index =
-    loopNumber - 1;
-
-
-  const rts =
-    allLoopRts[index];
-
-
-  const selectedRts = [];
-
-
-  for(
-    let i = 0;
-    i < rts.length;
-    i++
-  ) {
-
-    if(
-      rts[i] >= 200 &&
-      rts[i] <= 2000
-    ) {
-
-      selectedRts.push(
-        rts[i]
-      );
-
+    // 語彙を正しく再生した位置
+    for(let pos=0; pos<WORDS_PER_TRIAL; pos++){
+      if(recallMatrix[pos][t] === true){
+        payload.append(entry, COLUMN_LABELS[pos]);
+      }
     }
 
+    // 足し算を実施した試行
+    if(arithmeticTrialSchedule[t] === true){
+      payload.append(entry, DISTRACTOR_TRIAL_COLUMN_LABEL);
+    }
+
+    // 足し算に正答した試行
+    if(arithRecords[t]?.ok === true){
+      payload.append(entry, ARITHMETIC_CORRECT_COLUMN_LABEL);
+    }
   }
-
-
-  if(
-    selectedRts.length === 0
-  ) {
-
-    return null;
-
-  }
-
-
-  const meanMs =
-
-    selectedRts.reduce(
-      (sum, rt) =>
-        sum + rt,
-      0
-    )
-
-    /
-    selectedRts.length;
-
-
-  // 秒単位で返す
-  return meanMs / 1000;
+  return payload;
 }
 
+async function sendToGoogleFormGrid(){
+  if(sentOnce) return;
+  sentOnce = true;
 
-// ========================================================
-// 条件別平均RTとIAT効果を算出
-//
-// IAT効果
-//
-// 虫快・花不快条件の平均RT
-//   －
-// 虫不快・花快条件の平均RT
-// ========================================================
+  if(ROW_ENTRY_IDS.length !== TRIALS) return;
+  if(COLUMN_LABELS.length !== WORDS_PER_TRIAL) return;
 
-function calculateConditionMeanRTs() {
-
-  const loop2Mean =
-    calculateBlockMeanRT(
-      2
-    );
-
-
-  const loop4Mean =
-    calculateBlockMeanRT(
-      4
-    );
-
-
-  // ------------------------------------------------------
-  // 偶数学籍番号
-  //
-  // Loop2 = 虫快・花不快
-  // Loop4 = 虫不快・花快
-  // ------------------------------------------------------
-
-  if(studentIsEven) {
-
-    conditionMeanRTs.insectPleasantFlowerUnpleasant =
-      loop2Mean;
-
-    conditionMeanRTs.insectUnpleasantFlowerPleasant =
-      loop4Mean;
-
-  }
-
-
-  // ------------------------------------------------------
-  // 奇数学籍番号
-  //
-  // Loop2 = 虫不快・花快
-  // Loop4 = 虫快・花不快
-  // ------------------------------------------------------
-
-  else {
-
-    conditionMeanRTs.insectUnpleasantFlowerPleasant =
-      loop2Mean;
-
-    conditionMeanRTs.insectPleasantFlowerUnpleasant =
-      loop4Mean;
-
-  }
-
-
-  if(
-    conditionMeanRTs.insectPleasantFlowerUnpleasant !== null &&
-    conditionMeanRTs.insectUnpleasantFlowerPleasant !== null
-  ) {
-
-    iatEffect =
-
-      conditionMeanRTs.insectPleasantFlowerUnpleasant
-
-      -
-
-      conditionMeanRTs.insectUnpleasantFlowerPleasant;
-
-  }
-
-  else {
-
-    iatEffect =
-      null;
-
-  }
-
-}
-
-
-// ========================================================
-// Googleフォーム送信
-//
-// 1. 学籍番号
-// 2. 虫不快花快ー平均RT
-// 3. 虫快花不快ー平均RT
-// 4. IAT効果
-//
-// IAT効果 =
-// 虫快花不快平均RT - 虫不快花快平均RT
-// ========================================================
-
-function sendToGoogleForm() {
-
-  if(
-    formSubmitted
-  ) {
-
-    return;
-
-  }
-
-
-  const formData =
-    new FormData();
-
-
-  // ------------------------------------------------------
-  // 学籍番号
-  // ------------------------------------------------------
-
-  formData.append(
-    FORM_ENTRY_STUDENT_ID,
-    studentId
-  );
-
-
-  // ------------------------------------------------------
-  // 虫不快花快ー平均RT
-  // ------------------------------------------------------
-
-  formData.append(
-    FORM_ENTRY_INSECT_UNPLEASANT_FLOWER_PLEASANT,
-
-    conditionMeanRTs.insectUnpleasantFlowerPleasant === null
-
-      ? ""
-
-      : conditionMeanRTs.insectUnpleasantFlowerPleasant
-  );
-
-
-  // ------------------------------------------------------
-  // 虫快花不快ー平均RT
-  // ------------------------------------------------------
-
-  formData.append(
-    FORM_ENTRY_INSECT_PLEASANT_FLOWER_UNPLEASANT,
-
-    conditionMeanRTs.insectPleasantFlowerUnpleasant === null
-
-      ? ""
-
-      : conditionMeanRTs.insectPleasantFlowerUnpleasant
-  );
-
-
-  // ------------------------------------------------------
-  // IAT効果
-  //
-  // 虫快花不快 - 虫不快花快
-  // ------------------------------------------------------
-
-  formData.append(
-    FORM_ENTRY_IAT_EFFECT,
-
-    iatEffect === null
-
-      ? ""
-
-      : iatEffect
-  );
-
-
-  fetch(
-    GOOGLE_FORM_URL,
-    {
-
+  const payload = buildPayloadTransposed();
+  try{
+    await fetch(FORM_ACTION, {
       method: "POST",
-
       mode: "no-cors",
-
-      body: formData
-
-    }
-  );
-
-
-  formSubmitted =
-    true;
-}
-
-
-// ========================================================
-// ループ開始
-// ========================================================
-
-function startLoop(
-  loopNumber
-) {
-
-  const isPractice =
-
-    loopNumber === 1 ||
-    loopNumber === 3;
-
-
-  loopStimuli =
-
-    isPractice
-
-      ? [...practiceStimuli]
-
-      : [...mainStimuli];
-
-
-  shuffle(
-    loopStimuli
-  );
-
-
-  allLoopStimuli.push(
-    [...loopStimuli]
-  );
-
-
-  currentIndex =
-    0;
-
-
-  rtList =
-    [];
-
-
-  correctnessList =
-    [];
-
-
-  showInstruction(
-    loopNumber
-  );
-
-}
-
-
-// ========================================================
-// 各ループ開始前の教示
-// ========================================================
-
-function showInstruction(
-  loopNumber
-) {
-
-  waitDiv.style.display =
-    "none";
-
-
-  const isPractice =
-    loopNumber === 1 ||
-    loopNumber === 3;
-
-
-  const insectKey =
-    getCorrectKey(
-      loopNumber,
-      "insect"
-    );
-
-
-  const flowerKey =
-    getCorrectKey(
-      loopNumber,
-      "flower"
-    );
-
-
-  const insectLabel =
-    insectKey === "f"
-      ? "快（Fキー）"
-      : "不快（Jキー）";
-
-
-  const flowerLabel =
-    flowerKey === "f"
-      ? "快（Fキー）"
-      : "不快（Jキー）";
-
-
-  const startText =
-    isPractice
-
-      ? "FキーまたはJキーを押すと練習が始まります"
-
-      : "FキーまたはJキーを押すと本番が始まります";
-
-
-  instructionDiv.innerHTML = `
-    両手の人指し指をFキーとJキーにおいてください<br>
-    表示された刺激についてFキーまたはJキーをできる限り早く正確に押してください<br><br>
-
-    ・快を表す言葉→快（Fキー）<br>
-    ・不快を表す言葉→不快（Jキー）<br>
-    ・虫→${insectLabel}<br>
-    ・花→${flowerLabel}<br><br>
-
-    ${startText}
-  `;
-
-
-  instructionDiv.style.display =
-    "block";
-
-
-  state =
-    "instruction";
-
-}
-
-
-// ========================================================
-// 30秒休憩
-// ========================================================
-
-function startRest() {
-
-  container.style.display =
-    "none";
-
-
-  labelsDiv.style.display =
-    "none";
-
-
-  instructionDiv.style.display =
-    "none";
-
-
-  waitDiv.innerHTML =
-    "30秒休憩しましょう";
-
-
-  waitDiv.style.display =
-    "block";
-
-
-  state =
-    "rest";
-
-
-  setTimeout(
-    () => {
-
-      waitDiv.style.display =
-        "none";
-
-
-      loopCount++;
-
-
-      startLoop(
-        loopCount
-      );
-
-    },
-
-    30000
-  );
-
-}
-
-
-// ========================================================
-// 注視点 → 刺激
-// ========================================================
-
-function showPlusBeforeStimulus() {
-
-
-  if(
-    currentIndex >=
-    loopStimuli.length
-  ) {
-
-
-    allLoopRts.push(
-      [...rtList]
-    );
-
-
-    allLoopCorrectness.push(
-      [...correctnessList]
-    );
-
-
-    container.style.display =
-      "none";
-
-
-    labelsDiv.style.display =
-      "none";
-
-
-    if(
-      loopCount >=
-      maxLoops
-    ) {
-
-      displayAllResults();
-
-    }
-
-    else {
-
-      startRest();
-
-    }
-
-
-    return;
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: payload.toString()
+    });
+  }catch(e){
+    console.error("Google Form submit error:", e);
   }
-
-
-  container.innerHTML =
-    "";
-
-
-  container.style.display =
-    "block";
-
-
-  labelsDiv.style.display =
-    "flex";
-
-
-  const plus =
-    document.createElement(
-      "span"
-    );
-
-
-  plus.className =
-    "plus";
-
-
-  plus.textContent =
-    "＋";
-
-
-  container.appendChild(
-    plus
-  );
-
-
-  state =
-    "plus";
-
-
-  setTimeout(
-    () => {
-
-
-      container.innerHTML =
-        "";
-
-
-      const stimulus =
-        loopStimuli[
-          currentIndex
-        ];
-
-
-      if(
-        stimulus.type === "insect" ||
-        stimulus.type === "flower"
-      ) {
-
-        const img =
-          document.createElement(
-            "img"
-          );
-
-
-        img.src =
-          stimulus.file;
-
-
-        container.appendChild(
-          img
-        );
-
-      }
-
-      else {
-
-        const word =
-          document.createElement(
-            "span"
-          );
-
-
-        word.className =
-          "wordStimulus";
-
-
-        word.textContent =
-          stimulus.text;
-
-
-        container.appendChild(
-          word
-        );
-
-      }
-
-
-      labelsDiv.style.display =
-        "flex";
-
-
-      startTime =
-        Date.now();
-
-
-      currentIndex++;
-
-
-      state =
-        "stimulus";
-
-
-    },
-
-    2000
-  );
-
 }
 
+/* イベント */
+document.getElementById('startBtn').addEventListener('click', () => {
+  trialIndex = 0;
+  sentOnce = false;
 
-// ========================================================
-// 結果表示
-// ========================================================
+  // 全10試行のうち5試行を足し算、残り5試行は単語呈示後すぐ自由再生に無作為割付
+  const nArithmetic = Math.floor(TRIALS / 2);
+  arithmeticTrialSchedule = shuffle([
+    ...Array(nArithmetic).fill(true),
+    ...Array(TRIALS - nArithmetic).fill(false)
+  ]);
 
-function displayAllResults() {
-
-
-  // 条件別平均RTとIAT効果を計算
-  calculateConditionMeanRTs();
-
-
-  // Googleフォームへ送信
-  sendToGoogleForm();
-
-
-  resultsDiv.style.display =
-    "block";
-
-
-  let html =
-    "<h2>反応一覧表</h2>";
-
-
-  html += `
-    <table>
-      <tr>
-        <th>条件</th>
-        <th>刺激</th>
-        <th>反応時間（秒）</th>
-        <th>正誤</th>
-      </tr>
-  `;
-
-
-  for(
-    let l = 0;
-    l < allLoopRts.length;
-    l++
-  ) {
-
-
-    // 本番ブロックのみ表示
-    if(
-      l + 1 !== 2 &&
-      l + 1 !== 4
-    ) {
-
-      continue;
-
-    }
-
-
-    const loopNumber =
-      l + 1;
-
-
-    const conditionLabel =
-      getConditionLabel(
-        loopNumber
-      );
-
-
-    const rts =
-      allLoopRts[l];
-
-
-    const loopStimuliForResult =
-      allLoopStimuli[l];
-
-
-    const correctness =
-      allLoopCorrectness[l];
-
-
-    for(
-      let i = 0;
-      i < loopStimuliForResult.length;
-      i++
-    ) {
-
-
-      const rtSec =
-        (
-          rts[i] / 1000
-        ).toPrecision(4);
-
-
-      const stimulus =
-        loopStimuliForResult[i];
-
-
-      const stimulusLabel =
-
-        stimulus.type === "insect"
-
-          ? "虫"
-
-          : stimulus.type === "flower"
-
-          ? "花"
-
-          : stimulus.text;
-
-
-      html += `
-        <tr>
-          <td>${conditionLabel}</td>
-          <td>${stimulusLabel}</td>
-          <td>${rtSec}</td>
-          <td>${correctness[i]}</td>
-        </tr>
-      `;
-
-    }
-
+  arithRecords.fill(null);
+  for(let i=0;i<WORDS_PER_TRIAL;i++){
+    wordsMatrix[i].fill(null);
+    recallMatrix[i].fill(null);
   }
+  shuffled = shuffle(MASTER_WORDS);
+  currentWords = shuffled.slice(0, WORDS_PER_TRIAL);
+  document.getElementById('startScreen').classList.add('hidden');
+  present(currentWords);
+});
 
+document.getElementById('inputWrap').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const ans = splitAnswers(document.getElementById('recallInput').value);
+  const rows = evaluate(ans, currentWords);
+  showResults(rows);
+});
 
-  html +=
-    "</table>";
+document.getElementById('clearBtn').addEventListener('click', () => {
+  document.getElementById('recallInput').value = '';
+  document.getElementById('recallInput').focus();
+});
 
+document.getElementById('nextBtn').addEventListener('click', () => {
+  trialIndex++;
+  const start = trialIndex * WORDS_PER_TRIAL;
+  const end   = start + WORDS_PER_TRIAL;
+  currentWords = shuffled.slice(start, end);
+  document.getElementById('recallInput').value = '';
+  present(currentWords);
+});
 
-  // ------------------------------------------------------
-  // 条件平均RTとIAT効果も画面下部に表示
-  // ------------------------------------------------------
+document.getElementById('endBtn').addEventListener('click', () => {
+  renderFinalGrid();
+  toPhase('final');
+  window.scrollTo({top:0, behavior:'smooth'});
+  sendToGoogleFormGrid();
+});
 
-  html += `
-    <h2>集計結果</h2>
+document.getElementById('sendBtn').addEventListener('click', sendToGoogleFormGrid);
+document.getElementById('restartBtn').addEventListener('click', () => location.reload());
 
-    <table>
-      <tr>
-        <th>指標</th>
-        <th>値（秒）</th>
-      </tr>
-
-      <tr>
-        <td>虫不快・花快 平均RT</td>
-        <td>${
-          conditionMeanRTs.insectUnpleasantFlowerPleasant === null
-            ? ""
-            : conditionMeanRTs.insectUnpleasantFlowerPleasant.toFixed(4)
-        }</td>
-      </tr>
-
-      <tr>
-        <td>虫快・花不快 平均RT</td>
-        <td>${
-          conditionMeanRTs.insectPleasantFlowerUnpleasant === null
-            ? ""
-            : conditionMeanRTs.insectPleasantFlowerUnpleasant.toFixed(4)
-        }</td>
-      </tr>
-
-      <tr>
-        <td>IAT効果</td>
-        <td>${
-          iatEffect === null
-            ? ""
-            : iatEffect.toFixed(4)
-        }</td>
-      </tr>
-
-    </table>
-  `;
-
-
-  resultsDiv.innerHTML =
-    html;
-
-
-  container.style.display =
-    "none";
-
-
-  labelsDiv.style.display =
-    "none";
-
-
-  instructionDiv.style.display =
-    "none";
-
-
-  waitDiv.style.display =
-    "none";
-
-
-  state =
-    "finished";
-
-}
-
+// 初期
+toPhase('start');
 </script>
-
 </body>
 </html>
