@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -12,6 +13,7 @@ body { font-family:sans-serif; text-align:center; color:#000; }
   display:none; flex-direction:column; justify-content:center; align-items:center; gap:22px;
 }
 #instruction-screen { display:flex; gap:24px; }
+#second-instruction-screen { gap:24px; }
 #group-selection { display:flex; flex-direction:column; align-items:center; gap:16px; margin:0; font-size:24px; line-height:1.5; }
 .radio-options { display:flex; justify-content:center; align-items:center; gap:40px; }
 .radio-options label { display:inline-flex; align-items:center; gap:10px; font-size:22px; cursor:pointer; }
@@ -68,8 +70,17 @@ th, td { padding:8px; }
 
 <div id="break-screen" class="screen">
   <div class="break-title">休憩してください。</div>
-  <div id="second-half-key-instruction" class="key-instruction"></div>
   <div id="break-status" class="break-instruction">30秒間休憩しましょう。</div>
+</div>
+
+<div id="second-instruction-screen" class="screen">
+  <div class="instruction-main">
+    左右に二枚呈示される画像が一致しているか，鏡像であるかを判断し，<br>
+    画面に示されたキーを，出来る限り早く正確に押してください。
+  </div>
+  <div id="second-half-key-instruction" class="key-instruction"></div>
+  <div class="start-instruction">準備ができたら，“f” または “j” を押して始めてください。</div>
+  <div class="source-note">※画像は Nishimoto et al., 2014</div>
 </div>
 
 <div id="fixation" class="screen">＋</div>
@@ -106,12 +117,11 @@ const GROUP_ENTRY_ID = "entry.503936609";
 const FORM_IDS = {
   "angle": "777059507 962269734 621763809 2366577 1782767695 566502227 259875757 599487537 94225881 1487113242 1070535254 1501832240 1797221791 717292164 235262833 480902857 1471541898 365821253 1684478738 855589522 952584702 786534554 1958170945 51521073 1862553481 356326967 1799570366 145207497 1090327749 1406313253 134085267 289586717 520337286 1159106123 1692465184 1107879513 1351669951 1078895173 263392162 1821354930 1788812840 408826799 1231952975 1206759996 1750056263 1110007732 903691568 219469349 2144223295 1610585817 2143755242 855800587 426442138 1871526078 699285293 448636733 1209561839 239522094 1310314580 1697712871 547567307 136586011 1108437884 1150149946 1090778126 1491994713 1585677122 1450884756 372486027 1755319752 480264637 2021934844 2096542505 63994992 1505568353 505944540 1414010460 536689708 1559601664 644293171 1241596305 1034312989 480101780 1343605324 153842028 4163 1079417258 504724231 1954424533 1522217207 1337040075 2034463975 261784059 29422139 1881357138 813040793 384524742 493147793 1261569574 1999929931 514648368 1030343747 155808645 675382597 1509085268 1455620779 562825348 1970612741 323884396 1112579653 1697612228 1040236375 1914442897 537856299 1692973526 1724012868".split(" ").map(id => "entry." + id),
   "match": "151516152 806729653 724998720 498708121 364829466 917081132 487827873 485060280 1892068730 905997916 196962190 661296871 315038725 1998874400 1900171584 210610431 2016506031 1805383180 1002389411 1110622470 420712570 1402462663 2012908962 277399254 1788582306 91492866 1279902797 1274671109 1758131482 672109664 1907940463 1971982799 1539906874 1046161263 1088052197 1249246160 478721970 979691942 994588820 345700459 868664790 1759263770 144264596 356785922 1728580189 1382538994 461130518 1466718149 1068937159 81204727 1763735359 1481793973 254849744 2105569133 103048426 1073342139 1148358933 505331106 1385694601 49201174 1896783623 147682148 465275149 1077396271 456653627 48455130 1137129499 1270229768 310389380 1295995695 1850485365 689113736 1971664833 20675499 673871576 16043158 1829727337 653227204 1930216796 567440560 2075240230 13135968 1488802167 667710218 48420624 1362631142 1204271250 1642876894 613236291 860165051 1811628782 312985964 778657151 1650120616 1944400808 1695386624 642800432 1086426463 45585611 298899281 1701595764 111483177 1673251195 1070582603 506924483 1015674861 2085040442 846945192 1700731860 659157999 475679747 1312202039 868515654 1084387597 1769841046 799950336".split(" ").map(id => "entry." + id),
-  "accuracy": "1652555505 1206174994 2087182688 1003514665 1888615045 538267260 1819414632 170602694 1987303171 1461399968 1586368271 1977987922 526417942 1068693159 322121869 794171552 1416243313 349117176 1906655038 1499108379 131572648 280133275 1368717592 255917256 845919543 2110484694 923146071 1558148507 967112965 179521231 1138721852 550252516 2075786186 1351644926 236239177 1036948054 45563943 1891444721 1103381307 1208454796 1483654383 1238039227 1502744559 1845801503 481022984 1052577081 642614868 382023131 721314332 1784285634 800757284 1663196120 162898856 163528481 1272567290 1495383098 251761750 340893773 1088679618 328442595 838894457 678885347 970008077 2142401598 1020002368 500626828 72400648 405977943 1615827103 472474162 730876527 774022612 981609116 381334346 1249454368 291477453 1461339977 1868357353 1351178716 1714653444 610094347 1219388111 700368419 1219873526 213607965 1332432865 1403186926 1932420406 654849660 1475107338 1926430683 758100326 695222774 798273990 176476284 1998839409 1789271608 229546292 42394770 1588068738 321987240 2068259347 291738668 1757843950 1865176059 235207188 616641522 2096818368 1622728067 1150069114 577614079 727155256 135988747 1089341017 919090080 1623065205".split(" ").map(id => "entry." + id),
+  "accuracy": "1652555505 1206174994 2087182688 1003514665 1888615045 538267260 1819414632 170602694 1987303171 1461399968 1586368271 1977987922 526417942 1063913526 322121869 794171552 1416243313 349117176 1906655038 1499108379 131572648 280133275 1368717592 255917256 845919543 2110484694 923146071 1558148507 967112965 179521231 1138721852 550252516 2075786186 1351644926 236239177 1036948054 45563943 1891444721 1103381307 1208454796 1483654383 1238039227 1502744559 1845801503 481022984 1052577081 642614868 382023131 721314332 1784285634 800757284 1663196120 162898856 163528481 1272567290 1495383098 251761750 340893773 1088679618 328442595 838894457 678885347 970008077 2142401598 1020002368 500626828 72400648 405977943 1615827103 472474162 730876527 774022612 981609116 381334346 1249454368 291477453 1461339977 1868357353 1351178716 1714653444 610094347 1219388111 700368419 1219873526 213607965 1332432865 1403186926 1932420406 654849660 1475107338 1926430683 758100326 695222774 798273990 176476284 1998839409 1789271608 229546292 42394770 1588068738 321987240 2068259347 291738668 1757843950 1865176059 235207188 616641522 2096818368 1622728067 1150069114 577614079 727155256 135988747 1089341017 919090080 1623065205".split(" ").map(id => "entry." + id),
   "rtOnes": "399380687 1200591414 530629188 1711063202 971221156 1956681390 1621387272 690536779 1147771841 1226091166 368833948 1802458259 720979664 1391914369 1933091245 1024609655 1813920303 1337888106 827560608 1208595905 1701922957 36451990 152767929 566128249 1366954567 1741907068 681701161 1912983117 82403739 1951892363 482673825 12789754 120617910 933983163 410525624 1507072279 933122167 651820205 1918277179 2030210170 1482392934 1345290680 693188178 2133124948 502602913 1176972319 606593463 492772146 1394802013 1867351733 1655161320 1835975820 1220266511 1582973594 1112546976 1979401755 1825127018 1609465776 884411861 1123615147 61185026 1925524013 2088186281 765330899 1940596333 2105775092 1420270753 407655841 693278402 1949607339 1383850992 735638353 1981791280 645937808 1106918307 331181901 363516115 170318235 65651882 683462973 1512461805 2069719968 1319656331 1445603725 2063318458 544598789 17312054 284884769 1267130088 449068828 1095976684 755731079 1916139725 1345088005 848501269 345870997 2009703937 1548511202 94853806 327069167 1244307231 1071304807 76954185 1898993656 1653273939 1915919916 850171155 318128808 357988909 1958578045 1185537288 1057973191 1932798475 901546948 1119076636 1854916104".split(" ").map(id => "entry." + id),
   "rtTenths": "617407307 1294619909 1381011932 2431663 1083303529 1752601503 1657517411 755658465 944235670 472438225 531788037 1517936187 1068693159 1126543518 933133424 1174397443 1445471233 309298391 1063977016 1204607267 1560144308 120566605 219912216 750531903 1825318489 557960810 1242142815 1726422588 1822066948 657049910 1197632028 80827981 782981030 1869036843 767853725 1806625578 644196368 2016477517 1499750543 1215136061 925892075 25225570 1617066614 1812732589 1211188864 885175490 710606855 1463698260 684945993 1947447328 776727856 146432863 1945533418 459459954 486548645 1349213318 1080622402 748504090 1373785800 880726643 1556812409 1719225160 1450501604 1411314131 876811765 1573550569 632271791 1592306941 824779646 1416292345 1723045678 245186512 1316028661 935777042 1582680233 553514317 735496744 1406735338 2070614265 994148613 1018439830 2117744118 2058619701 63880377 501137145 1026199788 602928747 405948629 2113968553 2061628420 574690340 691291377 176523950 143283534 1203627609 444287982 1854610614 2083052615 705531298 1512205397 576391865 1527988923 466763212 575317542 1523114565 1825060781 754128453 117189315 887201600 1340363005 974856605 1735936774 1616803128 1957283894 1974901881 1296399761".split(" ").map(id => "entry." + id),
   "rtHundredths": "888739266 235611231 730330682 1321313630 1203733174 1232087686 656507039 1345876082 968163095 887657892 1737572583 85922735 289900003 1708220456 2133086670 79489994 223797242 2143929159 1974171770 161335746 1499031552 820020196 1493114009 634581696 2076994310 2104436937 83488436 707558966 43790049 1137792366 1357759680 896162695 80158533 326140341 329950211 1564121065 989755631 1722510582 1671644984 2024447877 901101101 8120830 969622991 1311945767 748268725 1647722388 241658808 1665456621 822478490 1423848423 1828846554 68462064 77476456 2013357390 1054712480 512221745 1345874482 445293020 599398822 432238336 1934518364 1505932296 1496096337 217815379 444546936 920327842 1614592321 309892454 1726561604 250184845 1664648531 183608280 1840056007 387637464 359571471 1785654742 2097931178 790691468 467352641 903192746 961055744 1088168025 139161789 212656148 1668478677 604132104 762923573 2093943318 974962486 1099066004 1807127480 1697439072 1457843989 1134588768 1737050659 876046714 1659161986 1898060735 1753325963 1443397559 726665869 21287721 216421814 1620620848 919771008 1002012813 695018910 888091610 989594762 396985078 1722459489 1254061917 349435760 1561885341 1352975359 644142590".split(" ").map(id => "entry." + id)
 };
-
 const FORM_HIDDEN = {
   fvv: "1",
   partialResponse: "[null,null,\"-3139226831499696229\"]",
@@ -119,49 +129,23 @@ const FORM_HIDDEN = {
   fbzx: "-3139226831499696229",
   submissionTimestamp: "-1"
 };
-
 let googleFormSubmitted = false;
 
 // ------------------ Stimulus list ------------------
-// 指定された228種類の画像のみを使用する。
-// 画像番号と回転角度との対応は固定しない。
-
-const selectedImageNumbers = [
-  1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 13, 16, 17, 18, 19,
-  20, 21, 22, 23, 24, 25, 26, 27, 28, 31, 32, 33, 35,
-  36, 37, 39, 40, 45, 46, 47, 49, 50, 51, 53, 55, 56,
-  57, 58, 59, 60, 61, 63, 64, 67, 68, 69, 73, 74, 75,
-  76, 77, 79, 81, 83, 84, 86, 88, 89, 92, 93, 95, 97,
-  98, 99, 101, 103, 106, 107, 108, 109, 110, 111, 112,
-  113, 114, 116, 121, 123, 124, 125, 126, 127, 131, 132,
-  133, 134, 135, 136, 137, 140, 141, 142, 144, 145, 147,
-  149, 150, 151, 154, 157, 158, 160, 161, 162, 167, 168,
-  171, 172, 173, 174, 176, 178, 179, 180, 181, 183, 184,
-  185, 187, 188, 189, 190, 191, 192, 194, 197, 199, 200,
-  201, 203, 205, 207, 208, 209, 210, 211, 214, 216, 219,
-  224, 225, 229, 230, 232, 233, 236, 237, 239, 240, 242,
-  244, 248, 251, 252, 253, 254, 255, 256, 259, 260, 261,
-  263, 264, 265, 269, 271, 272, 274, 275, 278, 281, 283,
-  285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295,
-  298, 299, 300, 306, 307, 308, 309, 310, 311, 314, 316,
-  317, 318, 320, 324, 326, 327, 328, 331, 332, 335, 338,
-  339, 340, 341, 344, 345, 346, 347, 348, 349, 351, 352,
-  353, 355, 356, 357, 358, 359, 360
-];
+// ZIP「Nishimoto_2012_クソ問削除.zip」に含まれる228枚のみを使用する。
+// 元の画像番号は保持するが、回転角度との対応は固定しない。
+const selectedImageNumbers = [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 13, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 31, 32, 33, 35, 36, 37, 39, 40, 45, 46, 47, 49, 50, 51, 53, 55, 56, 57, 58, 59, 60, 61, 63, 64, 67, 68, 69, 73, 74, 75, 76, 77, 79, 81, 83, 84, 86, 88, 89, 92, 93, 95, 97, 98, 99, 101, 103, 106, 107, 108, 109, 110, 111, 112, 113, 114, 116, 121, 123, 124, 125, 126, 127, 131, 132, 133, 134, 135, 136, 137, 140, 141, 142, 144, 145, 147, 149, 150, 151, 154, 157, 158, 160, 161, 162, 167, 168, 171, 172, 173, 174, 176, 178, 179, 180, 181, 183, 184, 185, 187, 188, 189, 190, 191, 192, 194, 197, 199, 200, 201, 203, 205, 207, 208, 209, 210, 211, 214, 216, 219, 224, 225, 229, 230, 232, 233, 236, 237, 239, 240, 242, 244, 248, 251, 252, 253, 254, 255, 256, 259, 260, 261, 263, 264, 265, 269, 271, 272, 274, 275, 278, 281, 283, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 298, 299, 300, 306, 307, 308, 309, 310, 311, 314, 316, 317, 318, 320, 324, 326, 327, 328, 331, 332, 335, 338, 339, 340, 341, 344, 345, 346, 347, 348, 349, 351, 352, 353, 355, 356, 357, 358, 359, 360];
 
 const files = selectedImageNumbers.map(
   n => String(n).padStart(3, "0") + ".png"
 );
 
-// ------------------ Image folders ------------------
-// 通常画像はNishimoto_2012フォルダから読み込む。
-// 鏡像画像はNishimoto_2012_flippedフォルダから読み込む。
-
+// ZIPを展開したフォルダを通常画像の参照先とする。
+// 鏡像画像は、従来どおりNishimoto_2012_flippedフォルダから参照する。
 const normalImageFolder = "Nishimoto_2012/";
 const flippedImageFolder = "Nishimoto_2012_flipped/";
 
 const preloadImages = [];
-
 files.forEach(f => {
   const img1 = new Image();
   img1.src = normalImageFolder + f;
@@ -171,8 +155,6 @@ files.forEach(f => {
   img2.src = flippedImageFolder + f;
   preloadImages.push(img2);
 });
-
-// ------------------ Experimental conditions ------------------
 
 const angleLevels = [45, 90, 135, 180, 225, 270, 315, 360];
 const blockCount = 2;
@@ -190,7 +172,6 @@ function shuffle(array) {
 }
 
 // ------------------ Counterbalancing ------------------
-
 const counterbalance = Math.random() < 0.5 ? 1 : 2;
 
 function getKeyMapping(isFirstBlock) {
@@ -216,9 +197,7 @@ document.getElementById("second-half-key-instruction").textContent =
   "」，鏡像刺激は「" + secondMapping.mirror + "」";
 
 // ------------------ Group selection ------------------
-
 let selectedGroup = null;
-
 document.querySelectorAll('input[name="group"]').forEach(radio => {
   radio.addEventListener("change", function() {
     selectedGroup = this.value;
@@ -226,33 +205,23 @@ document.querySelectorAll('input[name="group"]').forEach(radio => {
 });
 
 // ------------------ Main trials ------------------
-
-const mainTrialsByBlock = Array.from(
-  { length: blockCount }, () => []
-);
-
-const practiceTrialsByBlock = Array.from(
-  { length: blockCount }, () => []
-);
+const mainTrialsByBlock = Array.from({ length: blockCount }, () => []);
+const practiceTrialsByBlock = Array.from({ length: blockCount }, () => []);
 
 // 画像を割り当てる前に、本試行の実験条件のみを作成する。
-
 angleLevels.forEach(angle => {
   for (let blockIndex = 0; blockIndex < blockCount; blockIndex++) {
     for (let i = 0; i < trialsPerCondition; i++) {
-
       mainTrialsByBlock[blockIndex].push({
         angle: angle,
         rightNormal: true,
         isPractice: false
       });
-
       mainTrialsByBlock[blockIndex].push({
         angle: angle,
         rightNormal: false,
         isPractice: false
       });
-
     }
   }
 });
@@ -261,25 +230,16 @@ angleLevels.forEach(angle => {
 // 練習試行についても、先に実験条件のみを作成する。
 
 for (let blockIndex = 0; blockIndex < blockCount; blockIndex++) {
-
   const practiceAngles = [...angleLevels];
   const extraAngles = [...angleLevels];
-
   shuffle(extraAngles);
-
   practiceAngles.push(extraAngles[0], extraAngles[1]);
-
   shuffle(practiceAngles);
 
-  const practiceConditions = [
-    true, true, true, true, true,
-    false, false, false, false, false
-  ];
-
+  const practiceConditions = [true, true, true, true, true, false, false, false, false, false];
   shuffle(practiceConditions);
 
   for (let i = 0; i < practiceTrialsPerBlock; i++) {
-
     const angle = practiceAngles[i];
 
     practiceTrialsByBlock[blockIndex].push({
@@ -287,63 +247,42 @@ for (let blockIndex = 0; blockIndex < blockCount; blockIndex++) {
       rightNormal: practiceConditions[i],
       isPractice: true
     });
-
   }
 }
 
 // ------------------ Block construction ------------------
-
 const trialsByBlock = [];
-
 for (let blockIndex = 0; blockIndex < blockCount; blockIndex++) {
-
   shuffle(practiceTrialsByBlock[blockIndex]);
   shuffle(mainTrialsByBlock[blockIndex]);
-
   trialsByBlock.push([
     ...practiceTrialsByBlock[blockIndex],
     ...mainTrialsByBlock[blockIndex]
   ]);
-
 }
-
-const trials = [
-  ...trialsByBlock[0],
-  ...trialsByBlock[1]
-];
+const trials = [...trialsByBlock[0], ...trialsByBlock[1]];
 
 // ------------------ Random image assignment ------------------
-// 全228種類を一括で無作為に並べ替え、全116試行に非復元で割り当てる。
+// 全228種類を一括で無作為に並べ替え、全試行に非復元で割り当てる。
 // 角度、ブロック、一致・鏡像、練習・本試行による画像の区分は設けない。
-
 const randomizedFiles = [...new Set(files)];
-
 if (randomizedFiles.length < trials.length) {
-  throw new Error(
-    "画像数が不足しています。必要数=" + trials.length +
-    "、実際=" + randomizedFiles.length
-  );
+  throw new Error("画像数が不足しています。必要数=" + trials.length +
+    "、実際=" + randomizedFiles.length);
 }
-
 shuffle(randomizedFiles);
-
 trials.forEach((trial, i) => {
   trial.file = randomizedFiles[i];
 });
 
 // ------------------ State ------------------
-
 let currentIndex = 0;
 let trialStartTime = performance.now();
-
 const results = [];
-
 let phase = "instruction";
 
 // ------------------ Stimulus display ------------------
-
 function showCurrentPair() {
-
   const trial = trials[currentIndex];
   const leftImg = document.getElementById("left-img");
   const rightImg = document.getElementById("right-img");
@@ -356,164 +295,113 @@ function showCurrentPair() {
     : flippedImageFolder + trial.file;
 
   rightImg.style.transform = "rotate(" + trial.angle + "deg)";
-
 }
 
 function startFixation() {
-
   if (currentIndex >= trials.length) {
     finishExperiment();
     return;
   }
-
   phase = "fixation";
-
   document.getElementById("instruction-screen").style.display = "none";
+  document.getElementById("second-instruction-screen").style.display = "none";
   document.getElementById("break-screen").style.display = "none";
   document.getElementById("pair").style.display = "none";
   document.getElementById("feedback").style.display = "none";
   document.getElementById("fixation").style.display = "flex";
 
   const duration = 1000 + Math.random() * 1000;
-
   setTimeout(() => {
     if (phase === "fixation") showStimulus();
   }, duration);
-
 }
 
 function showStimulus() {
-
   if (currentIndex >= trials.length) {
     finishExperiment();
     return;
   }
-
   phase = "stimulus";
-
   document.getElementById("fixation").style.display = "none";
   document.getElementById("feedback").style.display = "none";
-
   showCurrentPair();
-
   document.getElementById("pair").style.display = "flex";
-
   trialStartTime = performance.now();
-
 }
 
 function showFeedback(isCorrect) {
-
   phase = "feedback";
-
   document.getElementById("pair").style.display = "none";
-
   const fb = document.getElementById("feedback");
-
   fb.textContent = isCorrect ? "〇" : "×";
   fb.style.display = "flex";
 
   setTimeout(() => {
-
     currentIndex++;
-
-    if (
-      currentIndex < trials.length &&
-      currentIndex % totalTrialsPerBlock === 0
-    ) {
+    if (currentIndex < trials.length && currentIndex % totalTrialsPerBlock === 0) {
       showBreak();
     } else {
       startFixation();
     }
-
   }, 500);
-
 }
 
 // ------------------ Mandatory 30-second break ------------------
-
 function showBreak() {
-
   phase = "break-wait";
-
   document.getElementById("feedback").style.display = "none";
   document.getElementById("fixation").style.display = "none";
   document.getElementById("pair").style.display = "none";
 
   const breakScreen = document.getElementById("break-screen");
   const breakStatus = document.getElementById("break-status");
-
   breakStatus.textContent = "30秒間休憩しましょう。";
   breakScreen.style.display = "flex";
 
   setTimeout(() => {
-
     if (phase !== "break-wait") return;
-
     phase = "break-ready";
-
-    breakStatus.textContent =
-      "十分に休憩できたら，“f”または“j”を押して始めてください。";
-
+    breakScreen.style.display = "none";
+    document.getElementById("second-instruction-screen").style.display = "flex";
   }, 30000);
-
 }
 
 // ------------------ Google Form submission ------------------
-
 function addHiddenInput(form, name, value) {
-
   const input = document.createElement("input");
-
   input.type = "hidden";
   input.name = name;
   input.value = value == null ? "" : String(value);
-
   form.appendChild(input);
-
 }
 
 function getRtDigits(rtMs) {
-
   // Convert ms to seconds, truncate at two decimal places.
   // Keep only the ones digit of the integer part, then the first two decimals.
   // For example, 10.024 becomes 0.02.
-
-  const hundredths = Math.floor(
-    (Number(rtMs) / 1000) * 100 + 1e-9
-  );
-
+  const hundredths = Math.floor((Number(rtMs) / 1000) * 100 + 1e-9);
   return {
     ones: String(Math.floor(hundredths / 100) % 10),
     tenths: String(Math.floor(hundredths / 10) % 10),
     hundredths: String(hundredths % 10)
   };
-
 }
 
 function addGridEntry(form, entryId, value) {
-
   addHiddenInput(form, entryId, value);
   addHiddenInput(form, entryId + "_sentinel", "");
-
 }
 
 function submitResultsToGoogleForm() {
-
   if (googleFormSubmitted) return;
-
   if (results.length !== 116) {
-    throw new Error(
-      "Expected 116 trial results; received " + results.length
-    );
+    throw new Error("Expected 116 trial results; received " + results.length);
   }
-
   if (!selectedGroup) {
     throw new Error("Group selection is missing.");
   }
 
   const form = document.createElement("form");
-
   form.action = GOOGLE_FORM_ACTION;
   form.method = "POST";
   form.target = "google-form-target";
@@ -526,7 +414,6 @@ function submitResultsToGoogleForm() {
   addGridEntry(form, GROUP_ENTRY_ID, selectedGroup);
 
   results.forEach((r, i) => {
-
     const angleValue = r.angle === 360 ? 0 : r.angle;
     const rtDigits = getRtDigits(r.rt);
 
@@ -536,27 +423,20 @@ function submitResultsToGoogleForm() {
     addGridEntry(form, FORM_IDS.rtOnes[i], rtDigits.ones);
     addGridEntry(form, FORM_IDS.rtTenths[i], rtDigits.tenths);
     addGridEntry(form, FORM_IDS.rtHundredths[i], rtDigits.hundredths);
-
   });
 
   document.body.appendChild(form);
-
   form.submit();
   form.remove();
-
   googleFormSubmitted = true;
 
   document.getElementById("submission-status").textContent =
     "グーグルフォームへの送信処理を行いました。回答が記録されたことはフォーム側で確認してください。";
-
 }
 
 // ------------------ Experiment completion ------------------
-
 function finishExperiment() {
-
   phase = "finished";
-
   document.getElementById("fixation").style.display = "none";
   document.getElementById("pair").style.display = "none";
   document.getElementById("feedback").style.display = "none";
@@ -566,13 +446,9 @@ function finishExperiment() {
   document.getElementById("result-section").style.display = "block";
 
   const tbody = document.querySelector("#result-table tbody");
-
   tbody.innerHTML = "";
-
   results.forEach(r => {
-
     const row = document.createElement("tr");
-
     row.innerHTML = `
       <td>${r.trial}</td>
       <td>${r.block}</td>
@@ -582,72 +458,46 @@ function finishExperiment() {
       <td>${r.accuracy}</td>
       <td>${r.rt}</td>
     `;
-
     tbody.appendChild(row);
-
   });
 
   try {
-
     submitResultsToGoogleForm();
-
   } catch (error) {
-
     console.error(error);
-
-    document.getElementById("submission-status").textContent =
-      "フォーム送信の準備に失敗しました。結果データは画面で確認してください。";
-
+    document.getElementById("submission-status").textContent = "フォーム送信の準備に失敗しました。結果データは画面で確認してください。";
   }
-
 }
 
 // ------------------ Keyboard input ------------------
-
 document.addEventListener("keydown", function(e) {
-
   const key = e.key.toLowerCase();
-
   if (key !== "f" && key !== "j") return;
 
   if (phase === "instruction") {
-
     if (selectedGroup === null) {
       alert("統制群または拘束群を選択してください。");
       return;
     }
-
     startFixation();
-
     return;
-
   }
 
   if (phase === "break-wait") return;
 
   if (phase === "break-ready") {
-
     startFixation();
-
     return;
-
   }
 
   if (phase === "stimulus") {
-
     const rt = performance.now() - trialStartTime;
     const trial = trials[currentIndex];
-
     const inversion = trial.rightNormal ? "無し" : "有り";
     const matchType = trial.rightNormal ? "一致" : "不一致";
-
     const isFirstBlock = currentIndex < totalTrialsPerBlock;
     const mapping = getKeyMapping(isFirstBlock);
-
-    const correctKey = trial.rightNormal
-      ? mapping.match
-      : mapping.mirror;
-
+    const correctKey = trial.rightNormal ? mapping.match : mapping.mirror;
     const isCorrect = (key === correctKey);
     const accuracy = isCorrect ? "正" : "誤";
 
@@ -663,37 +513,25 @@ document.addEventListener("keydown", function(e) {
     });
 
     showFeedback(isCorrect);
-
   }
-
 });
 
 // ------------------ Copy results ------------------
-
 document.getElementById("copy-btn").addEventListener("click", function() {
-
   let text = "群\t" + selectedGroup + "\n";
-
   text += "カウンターバランス\t" + counterbalance + "\n";
   text += "第1ブロック一致キー\t" + firstMapping.match + "\n";
   text += "第1ブロック鏡像キー\t" + firstMapping.mirror + "\n";
   text += "第2ブロック一致キー\t" + secondMapping.match + "\n";
   text += "第2ブロック鏡像キー\t" + secondMapping.mirror + "\n\n";
-
   text += "試行\tブロック\t区分\t反転\t角度\t正誤\t反応時間(ms)\n";
-
   results.forEach(r => {
-
     text += `${r.trial}\t${r.block}\t${r.trialType}\t${r.inversion}\t${r.angle}\t${r.accuracy}\t${r.rt}\n`;
-
   });
-
   navigator.clipboard.writeText(text).then(() => {
     alert("結果をコピーしました！");
   });
-
 });
-
 </script>
 </body>
 </html>
