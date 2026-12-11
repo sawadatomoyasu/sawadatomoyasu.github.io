@@ -123,8 +123,8 @@ const FORM_HIDDEN = {
 let googleFormSubmitted = false;
 
 // ------------------ Stimulus list ------------------
-// ZIP「Nishimoto_2012_クソ問削除.zip」に含まれる228枚のみを使用する。
-// 元の画像番号は保持するが、回転角度との対応は固定しない。
+// 指定された228種類の画像のみを使用する。
+// 画像番号と回転角度との対応は固定しない。
 
 const selectedImageNumbers = [
   1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 13, 16, 17, 18, 19,
@@ -153,10 +153,11 @@ const files = selectedImageNumbers.map(
   n => String(n).padStart(3, "0") + ".png"
 );
 
-// ZIPを展開したフォルダを通常画像の参照先とする。
-// 鏡像画像は、従来どおりNishimoto_2012_flippedフォルダから参照する。
+// ------------------ Image folders ------------------
+// 通常画像はNishimoto_2012フォルダから読み込む。
+// 鏡像画像はNishimoto_2012_flippedフォルダから読み込む。
 
-const normalImageFolder = "Nishimoto_2012_クソ問削除/";
+const normalImageFolder = "Nishimoto_2012/";
 const flippedImageFolder = "Nishimoto_2012_flipped/";
 
 const preloadImages = [];
@@ -170,6 +171,8 @@ files.forEach(f => {
   img2.src = flippedImageFolder + f;
   preloadImages.push(img2);
 });
+
+// ------------------ Experimental conditions ------------------
 
 const angleLevels = [45, 90, 135, 180, 225, 270, 315, 360];
 const blockCount = 2;
@@ -310,7 +313,7 @@ const trials = [
 ];
 
 // ------------------ Random image assignment ------------------
-// 全228種類を一括で無作為に並べ替え、全試行に非復元で割り当てる。
+// 全228種類を一括で無作為に並べ替え、全116試行に非復元で割り当てる。
 // 角度、ブロック、一致・鏡像、練習・本試行による画像の区分は設けない。
 
 const randomizedFiles = [...new Set(files)];
